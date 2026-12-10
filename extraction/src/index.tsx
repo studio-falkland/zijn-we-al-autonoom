@@ -15,23 +15,25 @@ import RetrieveCaidaASNDataset from './tasks/caida/index.js';
 import { RetrieveSIDNLabsNLTLDData } from './tasks/sidn-labs/index.js';
 import RetrieveOpenStreetMapData from './tasks/open-street-map/index.js';
 import GeocodeOrganisationAddresses from './tasks/kadaster/index.js';
+import RetrieveTlsCa from './tasks/tls-ca/index.js';
 import { Spinner } from '@inkjs/ui';
 
 await db.initialize();
 await db.runMigrations();
 
 const tasks: (typeof Task)[] = [
-    RetrieveCaidaASNDataset,
-    RetrieveIPInfoDatabase,
-    RetrieveRijksoverheidURLs,
-    RetrieveSchoolURLs,
-    RetrieveElsevier500URLs,
-    // RetrieveBasisbeveiligingURLs,
-    RetrieveOpenStreetMapData,
-    RetrieveMX,
-    RetrieveWebhost,
-    RetrieveSIDNLabsNLTLDData,
-    GeocodeOrganisationAddresses,
+    // RetrieveCaidaASNDataset,
+    // RetrieveIPInfoDatabase,
+    // RetrieveRijksoverheidURLs,
+    // RetrieveSchoolURLs,
+    // RetrieveElsevier500URLs,
+    // // RetrieveBasisbeveiligingURLs,
+    // RetrieveOpenStreetMapData,
+    // RetrieveMX,
+    // RetrieveWebhost,
+    // RetrieveSIDNLabsNLTLDData,
+    // GeocodeOrganisationAddresses,
+    RetrieveTlsCa,
 ];
 
 // Add signal handling before the App component

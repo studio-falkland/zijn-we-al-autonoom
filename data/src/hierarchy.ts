@@ -13,6 +13,7 @@ export enum DestinationDataset {
     EmailAS = 'email-as',
     WebhostingAS = 'webhosting-as',
     WebhostingIP = 'webhosting-ip',
+    TLSCA = 'tls-ca',
 }
 
 /** A category for a single organisation */
@@ -72,10 +73,10 @@ export type Hierarchy = {
         description: string;
         children?: {
             type: GovernmentSector
-                | FinancialSector
-                | BusinessSector
-                | HealthcareSector
-                | EducationSector;
+            | FinancialSector
+            | BusinessSector
+            | HealthcareSector
+            | EducationSector;
         }[];
     }[];
 }[];
