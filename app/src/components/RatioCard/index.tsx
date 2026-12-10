@@ -1,6 +1,6 @@
 import { Category, DestinationDataset, Sectors } from '@are-we-dependent/data';
 import { ArrowRight } from 'lucide-react';
-import { getFrequencySet } from './Treemap/queries';
+import { getFrequencySet, type DimensionConfig } from './Treemap/queries';
 import Treemap from './Treemap';
 import Concentration from './Concentration';
 import Link from 'next/link';
@@ -11,12 +11,13 @@ export interface RatioCardProps {
     category: Category,
     dataset: DestinationDataset,
     sector?: Sectors,
+    dimension?: DimensionConfig,
 }
 
 export default async function RatioCard({
-    category, dataset, sector,
+    category, dataset, sector, dimension,
 }: RatioCardProps) {
-    const frequencies = await getFrequencySet({ category, type: dataset, sector });
+    const frequencies = await getFrequencySet({ category, type: dataset, sector, dimension });
 
     // const RegionIcon = getIconForRegion(region);
     const CategoryIcon = getIconForCategory(category);

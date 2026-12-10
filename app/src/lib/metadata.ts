@@ -51,9 +51,9 @@ function createDependencyDescription(subject: string, dataset?: string): string 
     return `Bekijk de afhankelijkheid van ${subject}${datasetPart} in Nederland.`;
 }
 
-export function createPageMetadata({ 
-    dataset, 
-    category, 
+export function createPageMetadata({
+    dataset,
+    category,
     sector,
     organisationName,
 }: {

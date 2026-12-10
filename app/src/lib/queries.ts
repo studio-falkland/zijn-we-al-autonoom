@@ -33,7 +33,7 @@ export async function getDatasets() {
  * Get latest measurements for a specific dataset type and optional category
  */
 export async function getLatestMeasurements(
-    type: DestinationDataset, 
+    type: DestinationDataset,
     category?: Category,
     sector?: Sectors,
     options?: { requireCoordinates?: boolean }
@@ -51,6 +51,8 @@ export async function getLatestMeasurements(
         ])
         .from('measurement', 'measurement')
         .where('measurement.type = :type', { type });
+
+    console.log('type', type);
 
     let query = db.manager
         .createQueryBuilder()
@@ -76,12 +78,12 @@ export async function getLatestMeasurements(
             'url.url = latest_measurements.url AND latest_measurements.rn = 1'
         )
         .setParameters(subquery.getParameters())
-        .where('latest_measurements.as_organisation IS NOT NULL')
+        // .where('latest_measurements.as_organisation IS NOT NULL')
         .orderBy('organisation.name COLLATE NOCASE', 'ASC');
 
     if (options?.requireCoordinates) {
         query = query.andWhere('organisation.lat IS NOT NULL')
-                    .andWhere('organisation.lng IS NOT NULL');
+            .andWhere('organisation.lng IS NOT NULL');
     }
 
     if (category) {
@@ -93,6 +95,9 @@ export async function getLatestMeasurements(
     }
 
     const rawResults = await query.getRawMany();
+
+    console.log('rawResults', rawResults);
+    console.log('query.getSql()', query.getSql());
 
     return rawResults.map(row => ({
         id: row.id,

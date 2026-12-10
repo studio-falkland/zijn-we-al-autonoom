@@ -7,13 +7,69 @@ export type MeasurementFrequency = Pick<
     'asn' | 'as_country_code' | 'as_organisation'
 > & { frequency: number } & Frequency;
 
+export type MeasurementDimension =
+    | 'as_organisation'
+    | 'asn'
+    | 'as_country_code'
+    | 'country_code'
+    | 'data'
+    | 'domain_name';
+
+export interface DimensionConfig {
+    /** Measurement column to group by. */
+    field: MeasurementDimension;
+    /** Optional second column used when the primary field is null. */
+    fallback?: MeasurementDimension;
+    /** Label used when both the primary and fallback fields are null. */
+    unmeasuredLabel?: string;
+    /** Column checked for null when excluding unmeasured rows. Defaults to `asn`. */
+    measuredField?: MeasurementDimension;
+}
+
 export interface FrequencyConfig {
     type?: string;
     region?: string;
     category?: string;
     sector?: string;
+    /** Legacy shorthand for selecting a measurement dimension. */
     groupBy?: 'as_organisation' | 'asn' | 'as_country_code';
+    dimension?: DimensionConfig;
     includeUnmeasured?: boolean;
+}
+
+const DIMENSION_PRESETS: Record<MeasurementDimension, DimensionConfig> = {
+    as_organisation: {
+        field: 'as_organisation',
+        unmeasuredLabel: 'Onbekend',
+    },
+    asn: {
+        field: 'asn',
+        unmeasuredLabel: 'NULL',
+    },
+    as_country_code: {
+        field: 'as_country_code',
+        unmeasuredLabel: 'Onbekend',
+    },
+    country_code: {
+        field: 'country_code',
+        unmeasuredLabel: 'Onbekend',
+    },
+    data: {
+        field: 'data',
+        unmeasuredLabel: 'Onbekend',
+    },
+    domain_name: {
+        field: 'domain_name',
+        unmeasuredLabel: 'Onbekend',
+    },
+};
+
+function resolveDimension(config: FrequencyConfig): DimensionConfig {
+    const field = config.dimension?.field ?? config.groupBy ?? 'as_organisation';
+    return {
+        ...DIMENSION_PRESETS[field],
+        ...config.dimension,
+    };
 }
 
 export async function getFrequencySet(config: FrequencyConfig): Promise<MeasurementFrequency[]> {
@@ -23,11 +79,18 @@ export async function getFrequencySet(config: FrequencyConfig): Promise<Measurem
 }
 
 /**
- * Return the frequency of occurence of a particular AS organisation among a
- * distinct dataset, potentially consisting of a type, region, category and/or sector.
- * Can optionally include unmeasured organizations.
+ * Return the frequency of a measurement dimension within a dataset, optionally
+ * filtered by type, region, category and/or sector. Defaults to AS organisation.
  */
-export async function getMeasurementFrequency({ type, region, category, sector, groupBy, includeUnmeasured = false }: FrequencyConfig) {
+export async function getMeasurementFrequency(config: FrequencyConfig) {
+    const { type, region, category, sector, includeUnmeasured = false } = config;
+    const dimension = resolveDimension(config);
+    const field = `org_measurements.${dimension.field}`;
+    const selectField = dimension.fallback
+        ? `COALESCE(${field}, org_measurements.${dimension.fallback})`
+        : field;
+    const unmeasuredLabel = dimension.unmeasuredLabel ?? 'Onbekend';
+
     // Always start from organizations - this is more comprehensive
     let orgQuery = db.manager
         .createQueryBuilder()
@@ -62,6 +125,9 @@ export async function getMeasurementFrequency({ type, region, category, sector, 
             "measurement.asn AS asn",
             "measurement.as_country_code AS as_country_code", 
             "measurement.as_organisation AS as_organisation",
+            "measurement.data AS data",
+            "measurement.country_code AS country_code",
+            "measurement.domain_name AS domain_name",
             "measurement.url AS url",
             "ROW_NUMBER() OVER (PARTITION BY measurement.url ORDER BY measurement.created_at DESC) AS rn"
         ])
@@ -80,7 +146,10 @@ export async function getMeasurementFrequency({ type, region, category, sector, 
             "orgs.url",
             "latest_measurements.asn",
             "latest_measurements.as_country_code",
-            "latest_measurements.as_organisation"
+            "latest_measurements.as_organisation",
+            "latest_measurements.data",
+            "latest_measurements.country_code",
+            "latest_measurements.domain_name"
         ])
         .from(`(${orgQuery.getQuery()})`, "orgs")
         .leftJoin(
@@ -93,44 +162,30 @@ export async function getMeasurementFrequency({ type, region, category, sector, 
             ...latestMeasurementsSubquery.getParameters()
         });
 
-    // Determine the grouping field and handle unmeasured organizations
-    const groupByField = groupBy || 'as_organisation';
-    let selectField;
-    let unmeasuredLabel;
-    
-    switch(groupByField) {
-        case 'asn':
-            selectField = "org_measurements.asn";
-            unmeasuredLabel = "NULL";
-            break;
-        case 'as_country_code':
-            selectField = "org_measurements.as_country_code";
-            unmeasuredLabel = "Onbekend";
-            break;
-        default:
-            selectField = "org_measurements.as_organisation";
-            unmeasuredLabel = "Onbekend";
-    }
-
     let result = db.manager
         .createQueryBuilder()
         .select([
-            `COALESCE(${selectField}, '${unmeasuredLabel}') AS ${groupByField}`,
+            `COALESCE(${selectField}, :unmeasuredLabel) AS category`,
             `COALESCE(org_measurements.asn, NULL) AS asn`,
             `COALESCE(org_measurements.as_country_code, NULL) AS as_country_code`,
-            `COALESCE(org_measurements.as_organisation, '${unmeasuredLabel}') AS as_organisation`,
+            `COALESCE(org_measurements.as_organisation, :unmeasuredLabel) AS as_organisation`,
             "COUNT(*) AS frequency"
         ])
         .from(`(${orgWithMeasurementsQuery.getQuery()})`, "org_measurements")
-        .setParameters(orgWithMeasurementsQuery.getParameters());
+        .setParameters({
+            ...orgWithMeasurementsQuery.getParameters(),
+            unmeasuredLabel,
+        });
 
     // Filter out unmeasured organizations if not requested
     if (!includeUnmeasured) {
-        result = result.where("org_measurements.asn IS NOT NULL");
+        result = result.where(
+            `org_measurements.${dimension.measuredField ?? 'asn'} IS NOT NULL`
+        );
     }
 
     result = result
-        .groupBy(`COALESCE(${selectField}, '${unmeasuredLabel}')`)
+        .groupBy(`COALESCE(${selectField}, :unmeasuredLabel)`)
         .orderBy("frequency", "DESC");
 
     // Retrieve all frequencies
@@ -142,7 +197,7 @@ export async function getMeasurementFrequency({ type, region, category, sector, 
     // Use that to calculate ratios
     return frequencies.map((f) => ({
         ...f,
-        category: f.as_organisation!,
+        category: String(f.category),
         ratio: f.frequency / sum,
     })) as MeasurementFrequency[];
 }
