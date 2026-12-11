@@ -5,7 +5,7 @@ export type LatestMeasurementResult = Pick<URL, 'id' | 'url'> & {
     organisation: Pick<Organisation, 'name' | 'lat' | 'lng' | 'slug'> & {
         classifications: Pick<OrganisationClassification, 'category' | 'sector'>[];
     };
-    measurements: Pick<Measurement, 'data' | 'as_organisation' | 'as_country_code' | 'asn'>[];
+    measurements: Pick<Measurement, 'data' | 'as_organisation' | 'as_country_code' | 'asn' | 'country_code'>[];
 };
 
 /**
@@ -45,14 +45,13 @@ export async function getLatestMeasurements(
             'measurement.data as data',
             'measurement.as_organisation as as_organisation',
             'measurement.as_country_code as as_country_code',
+            'measurement.country_code as country_code',
             'measurement.asn as asn',
             'measurement.id as id',
             'ROW_NUMBER() OVER (PARTITION BY measurement.url ORDER BY measurement.created_at DESC) as rn'
         ])
         .from('measurement', 'measurement')
         .where('measurement.type = :type', { type });
-
-    console.log('type', type);
 
     let query = db.manager
         .createQueryBuilder()
@@ -66,6 +65,7 @@ export async function getLatestMeasurements(
             'latest_measurements.data as measurements_data',
             'latest_measurements.as_organisation as measurements_as_organisation',
             'latest_measurements.as_country_code as measurements_as_country_code',
+            'latest_measurements.country_code as measurements_country_code',
             'classifications.category as classifications_category',
             'classifications.sector as classifications_sector'
         ])
@@ -96,9 +96,6 @@ export async function getLatestMeasurements(
 
     const rawResults = await query.getRawMany();
 
-    console.log('rawResults', rawResults);
-    console.log('query.getSql()', query.getSql());
-
     return rawResults.map(row => ({
         id: row.id,
         url: row.url,
@@ -116,6 +113,7 @@ export async function getLatestMeasurements(
             data: row.measurements_data,
             as_organisation: row.measurements_as_organisation,
             as_country_code: row.measurements_as_country_code,
+            country_code: row.measurements_country_code,
             asn: row.measurements_asn
         }]
     })) as LatestMeasurementResult[];

@@ -28,10 +28,6 @@ export default async function WebserverCategory({ params }: { params: Promise<{ 
     const groups = groupArray(result, (r) => r.organisation.classifications[0].sector!);
     const GroupIcon = getIconForCategory(category);
 
-    console.log('totalFrequencies', totalFrequencies);
-    console.log('groups', groups);
-    console.log('GroupIcon', GroupIcon);
-
     return (
         <div>
             <Breadcrumb>

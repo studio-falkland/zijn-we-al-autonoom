@@ -9,17 +9,17 @@ import { cx } from 'class-variance-authority';
 import { getColorForMeasurement } from '../RedButton';
 
 export interface OrganisationTableProps extends React.HTMLAttributes<HTMLTableElement> {
-    type: 'email-as' | 'webhosting-as';
+    type: 'email-as' | 'webhosting-as' | 'tls-ca';
     data: LatestMeasurementResult[];
 }
 
-export default function OrganisationTable({ 
-    type, 
+export default function OrganisationTable({
+    type,
     data,
     ...props
 }: OrganisationTableProps) {
     const [isRedButtonActive] = useRedButton();
-    
+
     return (
         <Table {...props}>
             <TableHeader>
@@ -27,13 +27,14 @@ export default function OrganisationTable({
                     <TableHead>Organisatie</TableHead>
                     <TableHead>URL</TableHead>
                     {type === 'email-as' && <TableHead>E-mail Server</TableHead>}
-                    <TableHead>Netwerkprovider</TableHead>
+                    {type === 'tls-ca' && <TableHead>Certificaatautoriteit</TableHead>}
+                    {type === 'webhosting-as' || type === 'email-as' && <TableHead>Netwerkprovider</TableHead>}
                     <TableHead>Jurisdictie</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.map((row) => (
-                    <TableRow 
+                    <TableRow
                         key={row.id}
                         className={cx(
                             'hover:bg-gray-50',
@@ -41,8 +42,8 @@ export default function OrganisationTable({
                         )}
                     >
                         <TableCell className="p-0">
-                            <Link 
-                                href={`/organisations/${row.organisation.slug}`} 
+                            <Link
+                                href={`/organisations/${row.organisation.slug}`}
                                 className="block w-full h-full px-4 py-2"
                                 prefetch={false}
                             >
@@ -50,7 +51,7 @@ export default function OrganisationTable({
                             </Link>
                         </TableCell>
                         <TableCell className="p-0">
-                            <Link 
+                            <Link
                                 href={`/organisations/${row.organisation.slug}`}
                                 className="block w-full h-full px-4 py-2"
                                 prefetch={false}
@@ -60,7 +61,7 @@ export default function OrganisationTable({
                         </TableCell>
                         {type === 'email-as' && (
                             <TableCell className="p-0">
-                                <Link 
+                                <Link
                                     href={`/organisations/${row.organisation.slug}`}
                                     className="block w-full h-full px-4 py-2"
                                     prefetch={false}
@@ -69,22 +70,37 @@ export default function OrganisationTable({
                                 </Link>
                             </TableCell>
                         )}
+                        {type === 'tls-ca' && (
+                            <TableCell className="p-0">
+                                <Link
+                                    href={`/organisations/${row.organisation.slug}`}
+                                    className="block w-full h-full px-4 py-2"
+                                    prefetch={false}
+                                >
+                                    {row.measurements[0].data}
+                                </Link>
+                            </TableCell>
+                        )}
+                        {type === 'webhosting-as' || type === 'email-as' && (
+                            <TableCell className="p-0">
+                                <Link
+                                    href={`/organisations/${row.organisation.slug}`}
+                                    className="block w-full h-full px-4 py-2"
+                                    prefetch={false}
+                                >
+                                    {row.measurements[0].as_organisation}
+                                </Link>
+                            </TableCell>
+                        )}
                         <TableCell className="p-0">
-                            <Link 
+                            <Link
                                 href={`/organisations/${row.organisation.slug}`}
                                 className="block w-full h-full px-4 py-2"
                                 prefetch={false}
                             >
-                                {row.measurements[0].as_organisation}
-                            </Link>
-                        </TableCell>
-                        <TableCell className="p-0">
-                            <Link 
-                                href={`/organisations/${row.organisation.slug}`}
-                                className="block w-full h-full px-4 py-2"
-                                prefetch={false}
-                            >
-                                {getEmojiForCountryCode(row.measurements[0].as_country_code)}
+                                {row.measurements[0].as_country_code ?
+                                    getEmojiForCountryCode(row.measurements[0].as_country_code)
+                                    : getEmojiForCountryCode(row.measurements[0].country_code)}
                             </Link>
                         </TableCell>
                     </TableRow>
