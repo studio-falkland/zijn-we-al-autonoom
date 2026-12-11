@@ -55,7 +55,7 @@ export const datasetLabels: Record<DestinationDataset, string> = {
     [DestinationDataset.EmailAS]: 'E-mail',
     [DestinationDataset.WebhostingAS]: 'Webhosting',
     [DestinationDataset.WebhostingIP]: 'Webhosting',
-    [DestinationDataset.TLSCA]: 'tls-ca',
+    [DestinationDataset.TLSCA]: 'TLS certificaten',
 };
 
 export function getDatasetLabel(dataset: DestinationDataset): string {

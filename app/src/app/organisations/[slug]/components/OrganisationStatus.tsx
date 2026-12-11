@@ -30,11 +30,11 @@ export default function OrganisationStatus({
                         "text-4xl flex items-center gap-2 justify-center mb-2",
                         redButtonActive && getColorForMeasurement(measurement),
                     )}>
-                        {getEmojiForCountryCode(measurement.as_country_code)}
-                        <span className="ml-1">{measurement.as_organisation}</span>
+                        {getEmojiForCountryCode(measurement.as_country_code ? measurement.as_country_code : measurement.country_code)}
+                        <span className="ml-1">{measurement.as_organisation ? measurement.as_organisation : measurement.data}</span>
                     </h1>
                     <p className="text-center text-gray-500 text-base">
-                        De {getDatasetLabel(type)} van {organisation.name} wordt verzorgd door <span className="font-bold">{measurement.as_organisation}</span>. De jurisdictie van deze provider is <span className="font-bold">{measurement.as_country_code}</span>.
+                        De {getDatasetLabel(type)} van {organisation.name} wordt verzorgd door <span className="font-bold">{measurement.as_organisation ? measurement.as_organisation : measurement.data}</span>. De jurisdictie van deze provider is <span className="font-bold">{measurement.as_country_code ? measurement.as_country_code : measurement.country_code}</span>.
                     </p>
                 </>
             ) : (

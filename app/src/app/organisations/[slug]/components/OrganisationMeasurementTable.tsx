@@ -13,7 +13,7 @@ export interface OrganisationMeasurementTableProps {
     organisation: Organisation;
 }
 
-export default function OrganisationMeasurementTable({ 
+export default function OrganisationMeasurementTable({
     measurements, type,
 }: OrganisationMeasurementTableProps) {
     const DatasetIcon = getIconForDataset(type);
@@ -46,10 +46,10 @@ export default function OrganisationMeasurementTable({
                             <TableCell>{measurement.url?.url}</TableCell>
                             <TableCell>{new Date(measurement.created_at).toLocaleDateString('nl-NL')}</TableCell>
                             <TableCell>
-                                {measurement.as_country_code ? (
+                                {measurement.as_country_code || measurement.country_code ? (
                                     <>
-                                        <span className="mr-2">{getEmojiForCountryCode(measurement.as_country_code)}</span>
-                                        {measurement.as_organisation}
+                                        <span className="mr-2">{getEmojiForCountryCode(measurement.as_country_code || measurement.country_code)}</span>
+                                        {measurement.as_organisation ? measurement.as_organisation : measurement.data}
                                     </>
                                 ) : (
                                     <span className="text-gray-500">{measurement.data}</span>
