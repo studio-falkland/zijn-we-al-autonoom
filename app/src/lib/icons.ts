@@ -34,6 +34,7 @@ export const datasetIcons: Record<DestinationDataset, LucideIcon> = {
     [DestinationDataset.EmailAS]: Mail,
     [DestinationDataset.WebhostingAS]: Server,
     [DestinationDataset.WebhostingIP]: Server,
+    [DestinationDataset.TLSCA]: Shield,
 }
 
 export function getIconForDataset(dataset: DestinationDataset): LucideIcon {
