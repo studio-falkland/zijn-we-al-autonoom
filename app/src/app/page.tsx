@@ -34,6 +34,14 @@ export default function Home() {
                             category={category}
                             dataset={DestinationDataset.WebhostingAS}
                         />
+                        <RatioCard
+                            category={category}
+                            dataset={DestinationDataset.TLSCA}
+                            dimension={{
+                                field: 'data',
+                                measuredField: 'data',
+                            }}
+                        />
                     </Fragment>
                 ))}
             </div>
