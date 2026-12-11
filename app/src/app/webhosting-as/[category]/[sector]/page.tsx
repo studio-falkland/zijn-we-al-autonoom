@@ -41,21 +41,21 @@ export default async function WebhostingSector({ params }: WebhostingSectorProps
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                        <BreadcrumbLink href="/email-as" className="flex items-center gap-2">
+                        <BreadcrumbLink href="/webhosting-as" className="flex items-center gap-2">
                             <Server className="w-3 h-3" />
                             Webhosting
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                        <BreadcrumbLink href={`/email-as/${category}`} className="flex items-center gap-2">
+                        <BreadcrumbLink href={`/webhosting-as/${category}`} className="flex items-center gap-2">
                             <GroupIcon className="w-3 h-3" />
                             {getCategoryLabel(category)}
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                        <BreadcrumbLink href={`/email-as/${category}/${sector}`} className="flex items-center gap-2">
+                        <BreadcrumbLink href={`/webhosting-as/${category}/${sector}`} className="flex items-center gap-2">
                             <GroupIcon className="w-3 h-3" />
                             {getSectorLabel(sector)}
                         </BreadcrumbLink>
