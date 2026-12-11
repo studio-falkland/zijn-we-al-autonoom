@@ -17,9 +17,6 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ category: Category }> }) {
     const { category } = await params;
-    // const metadata = createPageMetadata({ dataset: DestinationDataset.TLSCA, category });
-    // console.log('generateMetadata', { category, metadata });
-    // return metadata;
     return createPageMetadata({ dataset: DestinationDataset.TLSCA, category });
 }
 
@@ -27,16 +24,9 @@ export default async function TLSCACategory({ params }: { params: Promise<{ cate
     const { category } = await params;
     const result = await getLatestMeasurements(DestinationDataset.TLSCA, category);
 
-    console.log('category', category);
-    console.log('result', result);
-
     const totalFrequencies = calculateHHI(result, (r) => r.measurements[0].data).sortedFrequencies;
     const groups = groupArray(result, (r) => r.organisation.classifications[0].sector!);
     const GroupIcon = getIconForCategory(category);
-
-    console.log('totalFrequencies', totalFrequencies);
-    console.log('groups', groups);
-    console.log('GroupIcon', GroupIcon);
 
     return (
         // <div></div>
