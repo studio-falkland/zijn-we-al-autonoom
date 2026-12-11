@@ -32,7 +32,7 @@ export interface TreemapLeafLabelProps {
 export function TreemapLeafLabel({ frequency }: TreemapLeafLabelProps) {
     return (
         <span className="truncate inline-block box-shadow-zwaa-small border rounded border-blue-900 p-2 bg-white">
-            {getEmojiForCountryCode(frequency.as_country_code)}
+            {getEmojiForCountryCode(frequency.as_country_code || frequency.country_code)}
             {' '}
             {frequency.category}
             {' '}
@@ -52,7 +52,7 @@ export default function TreemapLeaf({ leaf, onHover, onHoverOut }: TreemapLeafPr
 
     const fill = useMemo(() => {
         if (isRedButtonActive) {
-            if (leaf.data.as_country_code === 'US' || (leaf.data.asn && US_AS.includes(leaf.data.asn))) {
+            if (leaf.data.as_country_code === 'US' || leaf.data.country_code === 'US' || (leaf.data.asn && US_AS.includes(leaf.data.asn))) {
                 return '#FF0000';
             }
         }

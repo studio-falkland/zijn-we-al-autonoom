@@ -4,7 +4,7 @@ import { Frequency } from '@/lib/hhi';
 
 export type MeasurementFrequency = Pick<
     Measurement,
-    'asn' | 'as_country_code' | 'as_organisation'
+    'asn' | 'as_country_code' | 'country_code' | 'as_organisation'
 > & { frequency: number } & Frequency;
 
 export type MeasurementDimension =
@@ -123,7 +123,7 @@ export async function getMeasurementFrequency(config: FrequencyConfig) {
         .select([
             "measurement.id AS id",
             "measurement.asn AS asn",
-            "measurement.as_country_code AS as_country_code", 
+            "measurement.as_country_code AS as_country_code",
             "measurement.as_organisation AS as_organisation",
             "measurement.data AS data",
             "measurement.country_code AS country_code",
@@ -132,7 +132,7 @@ export async function getMeasurementFrequency(config: FrequencyConfig) {
             "ROW_NUMBER() OVER (PARTITION BY measurement.url ORDER BY measurement.created_at DESC) AS rn"
         ])
         .from(Measurement, "measurement");
-    
+
     if (type) {
         latestMeasurementsSubquery = latestMeasurementsSubquery.andWhere("measurement.type = :type", { type });
     }
@@ -169,6 +169,7 @@ export async function getMeasurementFrequency(config: FrequencyConfig) {
             `COALESCE(org_measurements.asn, NULL) AS asn`,
             `COALESCE(org_measurements.as_country_code, NULL) AS as_country_code`,
             `COALESCE(org_measurements.as_organisation, :unmeasuredLabel) AS as_organisation`,
+            `COALESCE(org_measurements.country_code, NULL) AS country_code`,
             "COUNT(*) AS frequency"
         ])
         .from(`(${orgWithMeasurementsQuery.getQuery()})`, "org_measurements")

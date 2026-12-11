@@ -74,6 +74,11 @@ export default function FrequencyBarChart({ frequencies }: { frequencies: Freque
                 {(() => {
                     let pos = 0;
                     return data.map(({ frequency, category, ratio }, i) => {
+
+                        if (category === 'null') {
+                            category = 'Geen data beschikbaar';
+                        }
+
                         pos += scale(frequency);
                         return (
                             <g onMouseOver={(e) => handleMouseOver(e, category)} onMouseOut={hideTooltip} key={i}>

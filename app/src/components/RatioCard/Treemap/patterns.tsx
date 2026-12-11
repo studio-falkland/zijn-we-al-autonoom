@@ -18,6 +18,12 @@ export const US_AS = [
     16550,
 ];
 
+export const US_CA = [
+    'Sectigo Limited',
+    'DigiCert Ireland Limited',
+    ''
+];
+
 /**
  * Matches a frequency to a particular pattern in the Treemap
  */
